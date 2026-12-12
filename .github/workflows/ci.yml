@@ -1,0 +1,30 @@
+name: CI
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check mode
+        default: 'claim'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    container:
+      image: ghcr.io/gunawan-xyz/frameforge-tools:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run segment checks
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          QUEUE_URL: https://lumina-queue.adektersayang88.workers.dev
+          QUEUE_SECRET: ${{ secrets.QUEUE_SECRET }}
+          ONCE: '1'
+          EGL_PLATFORM: surfaceless
+        run: |
+          unset DISPLAY WAYLAND_DISPLAY XAUTHORITY
+          ln -sfn /app/node_modules node_modules
+          WORKER_ID=runner-1 node src/render-worker.mjs &
+          wait
